@@ -1,0 +1,19 @@
+# Dependencias
+/backend/vendor
+/frontend/node_modules
+
+# Entorno
+/backend/.env
+/frontend/.env
+/frontend/.env.local
+
+# Builds
+/frontend/dist
+/backend/storage/*.key
+
+# Logs
+/backend/storage/logs/*.log
+
+# Sistema
+.DS_Store
+Thumbs.db

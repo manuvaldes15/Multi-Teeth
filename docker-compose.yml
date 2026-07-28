@@ -1,0 +1,61 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: authhub-postgres
+    environment:
+      POSTGRES_DB: auth_hub
+      POSTGRES_USER: auth_hub
+      POSTGRES_PASSWORD: postgres_secret
+    ports:
+      - "5432:5432"
+    volumes:
+      - authhub_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U auth_hub -d auth_hub"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    container_name: authhub-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      APP_NAME: AUTH-HUB
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_URL: http://localhost:8000
+      FRONTEND_URL: http://localhost:3000
+      APP_LOCALE: es
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: auth_hub
+      DB_USERNAME: auth_hub
+      DB_PASSWORD: postgres_secret
+      SESSION_DRIVER: file
+      QUEUE_CONNECTION: sync
+      CACHE_STORE: file
+      CORS_ALLOWED_ORIGINS: http://localhost:3000,http://localhost:5173
+      MAIL_MAILER: log
+      MAIL_FROM_ADDRESS: no-reply@auth-hub.local
+      MAIL_FROM_NAME: AUTH-HUB
+      GOOGLE_REDIRECT_URI: http://localhost:8000/api/calendar/google/callback
+      GOOGLE_CALENDAR_TIMEZONE: America/El_Salvador
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build: ./frontend
+    container_name: authhub-frontend
+    depends_on:
+      - backend
+    environment:
+      VITE_API_URL: http://localhost:8000/api
+    ports:
+      - "3000:5173"
+
+volumes:
+  authhub_pgdata:

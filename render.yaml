@@ -1,0 +1,71 @@
+# Despliegue del backend (Laravel) en Render.
+# Crea también una base de datos PostgreSQL gestionada.
+services:
+  - type: web
+    name: auth-hub-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: free
+    envVars:
+      - key: APP_NAME
+        value: AUTH-HUB
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        generateValue: true # Render genera un valor seguro (base64 de 32 bytes)
+      - key: APP_URL
+        sync: false # p. ej. https://auth-hub-api.onrender.com
+      - key: FRONTEND_URL
+        sync: false # p. ej. https://auth-hub.vercel.app
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false # mismo dominio del frontend en Vercel
+      - key: SESSION_DRIVER
+        value: file
+      - key: CACHE_STORE
+        value: file
+      - key: QUEUE_CONNECTION
+        value: sync
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_HOST
+        fromDatabase:
+          name: auth-hub-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: auth-hub-db
+          property: port
+      - key: DB_DATABASE
+        fromDatabase:
+          name: auth-hub-db
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: auth-hub-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: auth-hub-db
+          property: password
+      # Correo (configura tus credenciales de Mailtrap/SendGrid en el panel de Render)
+      - key: MAIL_MAILER
+        value: smtp
+      - key: MAIL_HOST
+        sync: false
+      - key: MAIL_PORT
+        sync: false
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
+      - key: MAIL_FROM_ADDRESS
+        value: no-reply@auth-hub.local
+
+databases:
+  - name: auth-hub-db
+    plan: free
+    databaseName: auth_hub
+    user: auth_hub

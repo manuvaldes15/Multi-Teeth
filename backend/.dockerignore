@@ -1,0 +1,8 @@
+/vendor
+/node_modules
+/.git
+/.env
+/storage/logs/*.log
+/tests
+Dockerfile
+.dockerignore
